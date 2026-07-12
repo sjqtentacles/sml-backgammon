@@ -1,0 +1,11 @@
+(* sml-prng is a DEMO-only dependency (deterministic seeded dice rolls); the
+   library itself is dependency-free. *)
+
+$(SML_LIB)/basis/basis.mlb
+
+../lib/github.com/sjqtentacles/sml-prng/prng.sig
+../lib/github.com/sjqtentacles/sml-prng/prng.sml
+
+../lib/github.com/sjqtentacles/sml-backgammon/sources.mlb
+
+demo.sml
