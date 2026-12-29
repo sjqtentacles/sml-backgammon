@@ -148,20 +148,20 @@ examples/
   demo.sml       seeded 6-turn playthrough (dice, moves, hits, pip counts)
 test/
   harness.sml    shared assertion harness
-  test.sml       63 checks: layout, legality, forced-move rules, properties
+  test.sml       72 checks: layout, legality, forced-move rules, properties
   entry.sml / main.sml
 tools/polybuild   Poly/ML build wrapper
 ```
 
 ## Tests
 
-63 deterministic checks, run with `make all-tests` to verify identical output
+72 deterministic checks, run with `make all-tests` to verify identical output
 under both compilers:
 
 - **Starting position** — the standard layout at all eight occupied points
   and the well-known 167 pip count for both sides (Wikipedia, "Backgammon").
-- **`mkBoard` validation** — out-of-range points, non-positive counts, and a
-  point claimed by both colors all raise `Domain`.
+- **`mkBoard` validation** — out-of-range points, non-positive counts, negative
+  bar/off totals, and a point claimed by both colors all raise `Domain`.
 - **`isBlocked` / `destPoint`** — blocked-vs-open points from both sides'
   perspective; pure move geometry for regular moves, overshoot-to-off, and
   bar entry for both players.
