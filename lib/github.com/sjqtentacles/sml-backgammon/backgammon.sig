@@ -74,9 +74,9 @@ sig
      (point, count>0) for each side plus bar/off totals. Does NOT enforce
      the standard 15-checkers-per-side invariant (constructing partial /
      analysis positions, e.g. small bear-off scenarios, is intentional).
-     Raises Domain if a point number is outside [1,24], a count is <= 0, or
-     the same point is given for both white and black (a point cannot hold
-     both colors at once). *)
+     Raises Domain if a point number is outside [1,24], a count is <= 0, a
+     bar/off total is negative, or the same point is given for both white and
+     black (a point cannot hold both colors at once). *)
   val mkBoard :
     { white : (int * int) list, black : (int * int) list
     , barWhite : int, barBlack : int, offWhite : int, offBlack : int } -> board
@@ -114,7 +114,8 @@ sig
 
   (* Apply one die-move to a board, returning a new board (the argument is
      never mutated). Landing on a lone opposing checker sends it to that
-     opponent's bar (a hit). Does not itself check legality. *)
+     opponent's bar (a hit). Does not itself check legality, but raises
+     Subscript if the origin or destination point is outside [1,24]. *)
   val applyMove : board -> dieMove -> board
 
   (* All maximal legal move sequences for playing a full roll: a double

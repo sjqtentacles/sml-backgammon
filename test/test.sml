@@ -73,6 +73,16 @@ struct
       val () = checkRaises "mkBoard: same point both colors raises Domain"
                  (fn () => mkBoard { white = [(5,1)], black = [(5,1)], barWhite=0, barBlack=0, offWhite=0, offBlack=0 })
 
+      fun raisesDomain name (bw, bb, ow, ob) =
+        check name
+          ((ignore (mkBoard { white = [(6,1)], black = [], barWhite = bw, barBlack = bb
+                            , offWhite = ow, offBlack = ob }); false)
+           handle Domain => true)
+      val () = raisesDomain "mkBoard: negative barWhite raises Domain" (~1, 0, 0, 0)
+      val () = raisesDomain "mkBoard: negative barBlack raises Domain" (0, ~1, 0, 0)
+      val () = raisesDomain "mkBoard: negative offWhite raises Domain" (0, 0, ~1, 0)
+      val () = raisesDomain "mkBoard: negative offBlack raises Domain" (0, 0, 0, ~1)
+
       (* ---------------------------------------------------------- *)
       val () = section "isBlocked"
       val () = check "point 12 blocked for White (Black has 5)" (isBlocked startingBoard White 12)
@@ -191,6 +201,22 @@ struct
       val someMove = hd (legalSingleMoves startingBoard White 3)
       val _ = applyMove startingBoard someMove
       val () = checkInt "startingBoard itself is never mutated by applyMove" (2, pointCount startingBoard 24)
+
+      (* ---------------------------------------------------------- *)
+      val () = section "applyMove point range"
+      fun raisesSubscript name mv =
+        check name ((ignore (applyMove startingBoard mv); false) handle Subscript => true)
+      val () = raisesSubscript "origin Point 0 raises Subscript"
+                 { mover = White, origin = Point 0, die = 1, dest = To 5 }
+      val () = raisesSubscript "origin Point 25 raises Subscript"
+                 { mover = White, origin = Point 25, die = 1, dest = To 24 }
+      val () = raisesSubscript "dest To 0 raises Subscript"
+                 { mover = White, origin = Point 6, die = 6, dest = To 0 }
+      val () = raisesSubscript "dest To 25 raises Subscript"
+                 { mover = Black, origin = Point 19, die = 6, dest = To 25 }
+      val edge = applyMove startingBoard
+                   { mover = White, origin = Point 24, die = 6, dest = To 1 }
+      val () = checkInt "points 24 and 1 are in range: origin" (1, pointCount edge 24)
 
       (* ---------------------------------------------------------- *)
       val () = section "Exhaustive: all 36 opening rolls yield well-formed legal-move sequences"

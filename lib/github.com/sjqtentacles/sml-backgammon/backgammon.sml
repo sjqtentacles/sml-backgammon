@@ -46,6 +46,8 @@ struct
         if p < 1 orelse p > 24 orelse c <= 0 then raise Domain
         else if Array.sub (arr, p) <> 0 then raise Domain
         else Array.update (arr, p, sign * c)
+      val () = if List.exists (fn n => n < 0) [barWhite, barBlack, offWhite, offBlack]
+               then raise Domain else ()
       val () = List.app (place 1) white
       val () = List.app (place ~1) black
     in
@@ -139,6 +141,10 @@ struct
   fun applyMove (board : board) (move : dieMove) : board =
     let
       val { mover, origin, die = _, dest } = move
+      (* slot 0 exists but is not a point, so the array's own check is not enough *)
+      fun checkPoint p = if p < 1 orelse p > 24 then raise Subscript else ()
+      val () = case origin of Bar => () | Point p => checkPoint p
+      val () = case dest of Off => () | To q => checkPoint q
       val arr' = copyArr (#points board)
       val (bw0, bb0) = (#barWhite board, #barBlack board)
       val (ow0, ob0) = (#offWhite board, #offBlack board)
